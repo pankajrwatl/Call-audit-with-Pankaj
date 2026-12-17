@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport & encoding configuration for responsive layout across mobile, tablet, and desktop -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8" />
+  <title>RWA QA &amp; Sales Call Audit Scorecard Platform</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter & Noto Sans Devanagari fonts for clean bilingual & phonetic legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+            devanagari: ['Noto Sans Devanagari', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base typography and print layout rules */
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .dropzone-active {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- Top Executive QA Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-lg tracking-tight shadow-inner shrink-0">
+          QA
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              Sales Call Audit &amp; Scorecard Platform
+            </h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+              RWA / RWi QA &amp; HR
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">
+            Inside-Sales Quality Auditing • Hindi Phonetic / Hinglish • Target &amp; Evidence Tracker
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Quick Actions & API Settings -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div id="apiStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-400/30">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>Simulation Mode (No Key)</span>
+        </div>
+
+        <button
+          id="openSettingsBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>⚙</span>
+          <span>API &amp; Target Settings</span>
+        </button>
+
+        <button
+          id="newAuditBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer shadow-sm"
+        >
+          + New Audit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Banner Container (never uses alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 no-print"></div>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Top KPI & Target Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg QA Score (Audited)</div>
+        <div class="mt-1.5 flex items-baseline justify-between gap-2">
+          <span id="kpiAvgScore" class="text-2xl font-extrabold text-indigo-600">0.00 / 10</span>
+          <span id="kpiTotalAudits" class="text-xs font-medium px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700">0 calls</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Across saved audit records</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div id="kpiTargetHeading" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Milestone Target (Dec 28)</div>
+        <div class="mt-1.5 flex items-baseline justify-between gap-2">
+          <span id="kpiTargetAmount" class="text-2xl font-extrabold text-slate-900">₹90,000</span>
+          <span id="kpiCollectedAmount" class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ₹0 (0%)
+          </span>
+        </div>
+        <div class="mt-2 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="kpiTargetBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Voice / Tech Issues Flagged</div>
+        <div class="mt-1.5 flex items-baseline justify-between gap-2">
+          <span id="kpiVoiceIssues" class="text-2xl font-extrabold text-rose-600">0</span>
+          <span class="text-xs font-medium text-slate-500">Audio/Network alerts</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Separate tech faults from pitch skill</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Report Format</div>
+        <div class="mt-1.5 flex items-center justify-between gap-2">
+          <span id="kpiActiveLang" class="text-lg font-bold text-slate-900">Hindi Phonetic</span>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+            6-Param Rubric
+          </span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Switchable per audit anytime</p>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Grid: Left = Upload & Metadata, Right = Live Scorecard & Report Preview -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT COLUMN: Audio Upload + Call Metadata + Run Audit -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-5 no-print">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1. Audio Upload &amp; Call Info</h2>
+            <p class="text-xs text-slate-500">Supports .wav, .mp3, .m4a, .ogg • Auto-parses filename if possible</p>
+          </div>
+          <button
+            id="loadSamplePresetBtn"
+            type="button"
+            class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer shrink-0"
+          >
+            Load Demo Sample
+          </button>
+        </div>
+
+        <!-- Inline Error Alert Banner (shown if real audio analysis fails) -->
+        <div
+          id="auditErrorBanner"
+          class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 space-y-1.5"
+          role="alert"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-bold text-rose-900">Audio Analysis Failed</p>
+            <button
+              id="dismissErrorBannerBtn"
+              type="button"
+              class="text-rose-500 hover:text-rose-700 font-bold cursor-pointer"
+              aria-label="Dismiss error"
+            >
+              ✕
+            </button>
+          </div>
+          <p id="auditErrorMessage" class="leading-relaxed"></p>
+          <div class="pt-1">
+            <button
+              id="errorOpenSettingsBtn"
+              type="button"
+              class="inline-flex items-center gap-1 font-semibold text-rose-900 underline hover:text-rose-700 cursor-pointer"
+            >
+              Open API &amp; Target Settings →
+            </button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Audio Zone -->
+        <div
+          id="dropZone"
+          class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center transition bg-slate-50/70 hover:border-indigo-400 cursor-pointer"
+        >
+          <input
+            id="audioFileInput"
+            type="file"
+            accept=".wav,.mp3,.m4a,.ogg,audio/*"
+            class="hidden"
+          />
+          <div class="mx-auto w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold mb-2">
+            🎙️
+          </div>
+          <p class="text-sm font-semibold text-slate-800">
+            Drag &amp; drop call recording here, or <span class="text-indigo-600 underline">browse file</span>
+          </p>
+          <p id="selectedFileName" class="mt-1 text-xs text-slate-500">
+            No audio file selected yet — live preview active; upload audio or run an audit anytime
+          </p>
+        </div>
+
+        <!-- Embedded HTML5 Audio Player & Speed Controls -->
+        <div id="audioPlayerCard" class="hidden rounded-xl bg-slate-900 text-white p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-indigo-300 truncate" id="playerFileLabel">Call Recording</span>
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] text-slate-400 mr-1">Speed:</span>
+              <button type="button" data-speed="0.8" class="speed-btn px-2 py-0.5 text-xs rounded-md bg-slate-800 hover:bg-slate-700 cursor-pointer">0.8x</button>
+              <button type="button" data-speed="1" class="speed-btn px-2 py-0.5 text-xs rounded-md bg-indigo-600 text-white cursor-pointer">1x</button>
+              <button type="button" data-speed="1.25" class="speed-btn px-2 py-0.5 text-xs rounded-md bg-slate-800 hover:bg-slate-700 cursor-pointer">1.25x</button>
+              <button type="button" data-speed="1.5" class="speed-btn px-2 py-0.5 text-xs rounded-md bg-slate-800 hover:bg-slate-700 cursor-pointer">1.5x</button>
+            </div>
+          </div>
+          <audio id="callAudioPlayer" controls class="w-full h-9 rounded-lg"></audio>
+        </div>
+
+        <!-- Streamlined Output Language & Call Context Controls (Removed Agent, Lead, Batch, Offer/Coupon & Call Outcome fields) -->
+        <div class="grid grid-cols-1 gap-3.5">
+          <div>
+            <label for="metaLanguage" class="block text-xs font-semibold text-slate-700 mb-1">Output Language</label>
+            <select
+              id="metaLanguage"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="hindi_phonetic" selected>Hindi Phonetic / Hinglish</option>
+              <option value="hindi_devanagari">Hindi (Devanagari)</option>
+              <option value="english">English</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="metaContext" class="block text-xs font-semibold text-slate-700 mb-1">
+              Call Context / Notes (Optional)
+            </label>
+            <textarea
+              id="metaContext"
+              rows="2"
+              placeholder="Optional call notes (e.g., voice issue, discount query, callback)..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Primary Audit Action Button -->
+        <button
+          id="runAuditBtn"
+          type="button"
+          class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span id="runAuditSpinner" class="hidden w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+          <span id="runAuditLabel">Generate Call Audit &amp; Scorecard</span>
+        </button>
+      </section>
+
+      <!-- RIGHT COLUMN: Live Scorecard & Report Preview -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Header Info Strip & Overall Score Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 print-shadow-none">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Live Audit Report Preview</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Editable Scorecard
+                </span>
+                <span id="totalScorePill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Total: 45.5 / 60
+                </span>
+              </div>
+              <h2 id="reportTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+                Overall Score: <span id="overallScoreValue" class="text-indigo-600">7.58</span> / 10
+              </h2>
+              <p id="reportInfoLine" class="text-xs sm:text-sm text-slate-600 mt-1">
+                Agent — Nisha (RWA) | Lead — Deepak ji | Batch — UP Police Constable | Offer/Coupon — G99 (₹799 → ₹639) | Outcome — Pending / Kal Tak Payment
+              </p>
+            </div>
+
+            <!-- Export & Action Buttons -->
+            <div class="flex items-center gap-2 flex-wrap no-print">
+              <button
+                id="saveAuditBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+              >
+                Save to History
+              </button>
+              <button
+                id="copyMarkdownBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer"
+              >
+                Copy Report
+              </button>
+              <button
+                id="downloadReportBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer"
+              >
+                Download .MD
+              </button>
+              <button
+                id="printReportBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer"
+              >
+                Print
+              </button>
+            </div>
+          </div>
+
+          <!-- Technical / Voice Issue Flag Row -->
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input
+                id="voiceIssueCheckbox"
+                type="checkbox"
+                class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer"
+              />
+              <span class="text-xs sm:text-sm font-semibold text-slate-800">
+                Technical / Voice Issue Flagged
+              </span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-medium">
+                Audio / Network / IVR
+              </span>
+            </label>
+
+            <input
+              id="voiceIssueNotes"
+              type="text"
+              placeholder="Voice/network issue note (e.g., background noise, hold music, low volume)..."
+              class="flex-1 sm:max-w-md rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
+            />
+          </div>
+
+          <!-- 6-Parameter Editable Scorecard Table -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+              <h3 class="text-sm font-bold text-slate-900">1. Parameter-Wise Audit Scorecard</h3>
+              <span class="text-xs text-slate-500">Adjust scores (1–10) or notes to recalculate live</span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100/90 text-slate-700 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                    <th class="py-2.5 px-3.5 w-44">Parameter</th>
+                    <th class="py-2.5 px-3 w-28">Score (1-10)</th>
+                    <th class="py-2.5 px-3.5">Observation</th>
+                  </tr>
+                </thead>
+                <tbody id="scorecardTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm bg-white">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Strengths & Areas for Improvement -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 print-shadow-none">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-emerald-800 flex items-center gap-1.5">
+                <span>✅</span>
+                <span id="strengthsHeading">2. Kya Accha Kiya (Strengths)</span>
+              </h3>
+              <button
+                id="addStrengthBtn"
+                type="button"
+                class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer no-print"
+              >
+                + Add
+              </button>
+            </div>
+            <ul id="strengthsList" class="space-y-2 text-xs sm:text-sm text-slate-700">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 print-shadow-none">
+            <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+              <h3 class="text-sm font-bold text-amber-800 flex items-center gap-1.5">
+                <span>🛠️</span>
+                <span id="improvementsHeading">3. Sudhar Ke Bindu (Areas for Improvement)</span>
+              </h3>
+              <div class="flex items-center gap-2 no-print">
+                <button
+                  id="copyImprovementsBtn"
+                  type="button"
+                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer"
+                >
+                  Sudhar Ke Bindu Copy Karein
+                </button>
+                <button
+                  id="addImprovementBtn"
+                  type="button"
+                  class="text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
+            <ul id="improvementsList" class="space-y-2 text-xs sm:text-sm text-slate-700">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Direct Agent Feedback Box (WhatsApp / 1-on-1 Ready) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3 print-shadow-none">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="directFeedbackHeading" class="text-sm font-bold text-slate-900">
+              4. Agent Ko Dene Ke Liye Seedha Feedback (WhatsApp / 1-on-1 Message)
+            </h3>
+            <div class="flex items-center gap-2 no-print">
+              <button
+                id="copyFeedbackBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer"
+              >
+                Copy Feedback
+              </button>
+              <a
+                id="whatsappShareLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition inline-flex items-center gap-1"
+              >
+                <span>Share on WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <textarea
+            id="directFeedbackText"
+            rows="4"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/70 p-3.5 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></textarea>
+        </div>
+
+        <!-- Transcript & Key Excerpts Preview -->
+        <details id="transcriptDetails" open class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 print-shadow-none">
+          <summary class="text-sm font-bold text-slate-800 cursor-pointer select-none">
+            Call Transcript / Key Excerpts Preview
+          </summary>
+          <div id="transcriptBody" class="mt-3 text-xs sm:text-sm text-slate-600 whitespace-pre-line leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+            No transcript attached yet. Run an audit with Gemini API or load a sample call to view transcript notes.
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- Audit History & Target Tracking Section -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Audit History &amp; Performance Evidence Log</h2>
+          <p class="text-xs text-slate-500">
+            Saved locally in your browser • Click "Open" on any record to load its scorecard preview • Export CSV or JSON
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <input
+            id="historySearchInput"
+            type="text"
+            placeholder="Filter by agent, lead, or batch..."
+            class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button
+            id="exportCsvBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer"
+          >
+            Export CSV
+          </button>
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer"
+          >
+            Export JSON
+          </button>
+          <button
+            id="clearHistoryBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+          >
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+              <th class="py-2.5 px-3">Date / Time</th>
+              <th class="py-2.5 px-3">Agent</th>
+              <th class="py-2.5 px-3">Lead</th>
+              <th class="py-2.5 px-3">Batch</th>
+              <th class="py-2.5 px-3">Score</th>
+              <th class="py-2.5 px-3">Voice Flag</th>
+              <th class="py-2.5 px-3">Outcome</th>
+              <th class="py-2.5 px-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- API & Target Settings Modal -->
+  <div
+    id="settingsModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsModalTitle"
+    class="fixed inset-0 z-[100] hidden bg-slate-950/65 flex items-center justify-center p-4 no-print"
+  >
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="settingsModalTitle" class="text-base font-bold text-slate-900">API &amp; Milestone Target Settings</h3>
+        <button id="closeSettingsBtn" type="button" aria-label="Close settings modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold cursor-pointer px-1.5 py-0.5 rounded-lg">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="geminiApiKeyInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            Gemini API Key (Optional — for real audio transcription &amp; audit)
+          </label>
+          <input
+            id="geminiApiKeyInput"
+            type="password"
+            autocomplete="off"
+            placeholder="AIzaSy..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">
+            Stored only in your browser's local storage. Leave blank to preview sample reports or test UI controls.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="targetAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Target Collection (₹)
+            </label>
+            <input
+              id="targetAmountInput"
+              type="number"
+              min="0"
+              step="500"
+              value="90000"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="collectedAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Logged Collection (₹)
+            </label>
+            <input
+              id="collectedAmountInput"
+              type="number"
+              min="0"
+              step="100"
+              value="0"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="targetDeadlineInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            Target Deadline
+          </label>
+          <input
+            id="targetDeadlineInput"
+            type="date"
+            value="2026-12-28"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+      </div>
+
+      <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+        <button
+          id="cancelSettingsBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="saveSettingsBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-sm"
+        >
+          OK &amp; Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Sales Call Audit & Scorecard Platform
+     * Single-file application supporting:
+     * 1) Pre-populated live preview report on initial load
+     * 2) Drag-and-drop / file picker audio upload (.wav, .mp3, .m4a, .ogg) with playback, duration badge & speed controls
+     * 3) Gemini API multimodal audio evaluation with exponential backoff + offline/sample smart QA simulator
+     * 4) 6-parameter editable scorecard (numeric + slider), strengths, improvements, voice issue flag, and WhatsApp/copy feedback
+     * 5) LocalStorage audit history, milestone target tracker, and Markdown/CSV/JSON/Print export
+     */
+
+    const STORAGE_KEYS = {
+      AUDITS: 'rwa_qa_audit_history_v1',
+      SETTINGS: 'rwa_qa_settings_v1',
+    };
+
+    const PARAMETERS_META = [
+      { key: 'opening', label: 'Opening & Greeting' },
+      { key: 'discovery', label: 'Needs Discovery' },
+      { key: 'knowledge', label: 'Product & Syllabus Knowledge' },
+      { key: 'pitch', label: 'Pitch & Objection Handling' },
+      { key: 'tone', label: 'Tone & Professionalism' },
+      { key: 'closing', label: 'Closing & Next Steps' },
+    ];
+
+    // Pre-built realistic sample call audits aligned with RWA / RWi workflows
+    const SAMPLE_AUDITS = [
+      {
+        id: 'sample-nisha-deepak',
+        timestamp: new Date().toISOString(),
+        agent: 'Nisha (RWA)',
+        lead: 'Deepak ji',
+        batch: 'UP Police Constable',
+        offer: 'G99 (₹799 → ₹639)',
+        outcome: 'Pending / Kal Tak Payment',
+        language: 'hindi_phonetic',
+        contextNotes: 'Dada ji ke nidhan aur weak rural network ki wajah se kal tak payment karne ki baat hui.',
+        voiceIssue: true,
+        voiceIssueNotes: 'Shuruat mein hold/transfer aur background voice noise; weak rural network on lead side.',
+        scores: [
+          { key: 'opening', label: 'Opening & Greeting', score: 7.5, observation: 'RWA / Nisha ke roop mein intro aur UP Police Constable batch visit ke baare mein pucha, lekin shuruat mein hold/transfer aur background voice noise ki wajah se flow thoda affected raha' },
+          { key: 'discovery', label: 'Needs Discovery', score: 8.0, observation: 'Yeh samjha ki Deepak UP Police Constable batch lena chahte hain, pehle ₹799 price dekha tha, aur unke dada ji ke nidhan ke saath-saath weak rural network ki situation bhi samjhi' },
+          { key: 'knowledge', label: 'Product & Syllabus Knowledge', score: 7.0, observation: 'Paid Classes / All Course se UP Police Constable batch open karwaya aur G99 coupon (capital G) apply karke discount (~₹639) lene ka process bataya' },
+          { key: 'pitch', label: 'Pitch & Objection Handling', score: 7.5, observation: 'Dada ji ke nidhan aur weak network ke dauran bilkul push nahi kiya, empathetic rahi, aur next-day payment ke liye discount relief diya' },
+          { key: 'tone', label: 'Tone & Professionalism', score: 8.0, observation: 'Poori call mein polite, calm aur patient rahi, jab Deepak network area mein gaye ya callback ki baat ki' },
+          { key: 'closing', label: 'Closing & Next Steps', score: 7.5, observation: '"Kal tak" payment karne par baat bani aur coupon validity next day tak confirm ki, lekin callback/WhatsApp follow-up ownership aur clear ho sakti thi' },
+        ],
+        strengths: [
+          'Empathetic Aur Non-Pushy Approach: Dada ji ke nidhan aur payment mein time lagne par samajhdari dikhayi aur turant dabav nahi dala',
+          'Step-by-Step App & Coupon Guidance: Paid Classes / All Course se batch open karwane aur capital G ke saath G99 coupon daalne ka tareeka clearly samjhaya',
+          'Clear Next-Day Timeline: Deepak ke "kal tak" karne ke plan ko respect karte hue agle din tak offer/coupon ki baat clear rakhi',
+        ],
+        improvements: [
+          'Call & Audio Hygiene: Recording ki shuruat mein IVR/hold music aur background snippets aate hain; hold/transfer flow ko clean rakhein',
+          'Price & Discount Clarity: Base price, discount aur final amount (₹799 → ₹639) ko ekdum clear aur consistent bolen',
+          'Follow-Up Ownership: Weak network aur callback ki baat hone par WhatsApp/callback check-in clearly fix karein',
+        ],
+        directFeedback:
+          'Deepak ji wali UP Police Constable call mein aapki polite tone, empathy (dada ji ke nidhan aur weak network ke dauran), aur G99 coupon samjhane ka tareeka accha raha. Bas 3 cheezon par aur dhyaan dein: (1) Call ki shuruat aur hold/transfer ko clean rakhein; (2) Base price, discount aur final amount (₹799 par discount ke baad ₹639) ekdum clear aur consistent bolen; aur (3) Next-day follow-up ke liye clear check-in point set karein.',
+        transcript:
+          'Agent (Nisha): Namaskar Deepak ji, RWA se Nisha baat kar rahi hoon, aap UP Police Constable batch dekh rahe थे...\nLead (Deepak): Haan, ₹799 dikha raha tha, abhi dada ji guzar gaye hain aur network bhi kamzor hai, kal tak kar paunga.\nAgent: Koi baat nahi ji, G99 coupon daal kar ~₹639 mein ho jayega, kal tak aaram se kar lijiyega.',
+      },
+      {
+        id: 'sample-nitin-shubham',
+        timestamp: new Date(Date.now() - 3600 * 1000).toISOString(),
+        agent: 'Nitin (RWA)',
+        lead: 'Shubham Kumar',
+        batch: 'Rail Foundation Batch',
+        offer: '₹999 → ₹799 (20% Off)',
+        outcome: 'Callback Scheduled',
+        language: 'hindi_phonetic',
+        contextNotes: 'Station Master, NTPC aur Group D ke form bhare hain; 2-3 din baad online payment possible.',
+        voiceIssue: false,
+        voiceIssueNotes: '',
+        scores: [
+          { key: 'opening', label: 'Opening & Greeting', score: 8.0, observation: 'Polite "Namaskar" intro kiya aur RWA application se Rail Foundation batch visit ke baare mein seedha aur clean tareeke se pucha' },
+          { key: 'discovery', label: 'Needs Discovery', score: 8.0, observation: 'Yeh samjha ki Shubham Railway exams (Station Master, NTPC, Group D) ki taiyari kar rahe hain, abhi online paise nahi hain aur ₹600 tak budget chahte hain' },
+          { key: 'knowledge', label: 'Product & Syllabus Knowledge', score: 8.0, observation: 'Rail Foundation batch ki 2 saal ki validity, basic se advance syllabus, aur NTPC, Station Master aur upcoming Group D batches ke fayde clearly samjhaaye' },
+          { key: 'pitch', label: 'Pitch & Objection Handling', score: 7.0, observation: 'Multi-batch value aur 20% discount (₹999 → ₹799) acche se pitch kiya, lekin ₹600 ke negotiation par price boundary thodi mixed rahi' },
+          { key: 'tone', label: 'Tone & Professionalism', score: 8.5, observation: 'Poori call mein calm, respectful, patient aur friendly tone rahi; student ki budget aur timing wali baat ko bina disrespect kiye handle kiya' },
+          { key: 'closing', label: 'Closing & Next Steps', score: 8.0, observation: 'WhatsApp par message bhej kar aage update/confirm karne ka clear next step set kiya, halanki exact follow-up time aur fix ho sakta tha' },
+        ],
+        strengths: [
+          'Strong Value & Multi-Batch Pitch: 2 saal ki validity, basic-to-advance coverage, aur multiple railway batches ke fayde clearly samjhaaye',
+          'Calm, Respectful Aur Patient Tone: Budget objection aur timing issues ka bina bhadke shanti se jawab diya',
+          'Clear WhatsApp Next Step: WhatsApp par message bhej kar aage baat karne ka clear step liya',
+        ],
+        improvements: [
+          'Price Boundary Mein Consistency: Floor price/discount rule ko shuru se ekdum clear aur consistent rakhein',
+          'Coupon Code Aur Offer Details Call Mein Clear Karein: Exact coupon code aur final discounted amount call par hi saaf-saaf bata dein',
+          'Exact Follow-Up Time Fix Karein: 2–3 din baad wale follow-up ke liye ek clear check-in time bhi set karein',
+        ],
+        directFeedback:
+          'Shubham Kumar wali Rail Foundation batch call mein aapki polite tone, patient attitude, aur 2 saal ki validity + multiple railway batches ka value pitch bahut accha raha, aur aapne WhatsApp par connect karne ka step bhi achha liya. Bas 3 cheezon par aur dhyaan dein: (1) Price negotiation ke dauran floor price/discount rule ko shuru se ekdum consistent rakhein; (2) Coupon code aur final payable amount call par hi clearly bolen; aur (3) Follow-up ke liye clear check-in time set karein.',
+        transcript:
+          'Agent (Nitin): Namaskar Shubham ji, RWA se Nitin baat kar raha hoon, Rail Foundation batch dekh rahe थे aap?\nLead (Shubham): Ji sir, Station Master, NTPC aur Group D ke form dale hain, abhi paise 2-3 din baad honge.\nAgent: Isme 2 saal ki validity aur baaki railway batches ka benefit bhi milta hai, ₹999 par 20% off ke baad ₹799 mein padega.',
+      },
+    ];
+
+    // Clone helper compatible across browsers
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // Application State
+    let appState = {
+      settings: {
+        geminiApiKey: '',
+        targetAmount: 90000,
+        collectedAmount: 0,
+        targetDeadline: '2026-12-28',
+      },
+      currentAudit: cloneData(SAMPLE_AUDITS[0]),
+      history: [],
+      audioFile: null,
+      audioBase64: '',
+      audioMimeType: '',
+      audioObjectUrl: null,
+    };
+
+    // DOM Element References
+    const el = {
+      apiStatusPill: document.getElementById('apiStatusPill'),
+      settingsModal: document.getElementById('settingsModal'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+      geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
+      targetAmountInput: document.getElementById('targetAmountInput'),
+      collectedAmountInput: document.getElementById('collectedAmountInput'),
+      targetDeadlineInput: document.getElementById('targetDeadlineInput'),
+      kpiTargetHeading: document.getElementById('kpiTargetHeading'),
+      newAuditBtn: document.getElementById('newAuditBtn'),
+      loadSamplePresetBtn: document.getElementById('loadSamplePresetBtn'),
+      auditErrorBanner: document.getElementById('auditErrorBanner'),
+      auditErrorMessage: document.getElementById('auditErrorMessage'),
+      dismissErrorBannerBtn: document.getElementById('dismissErrorBannerBtn'),
+      errorOpenSettingsBtn: document.getElementById('errorOpenSettingsBtn'),
+
+      kpiAvgScore: document.getElementById('kpiAvgScore'),
+      kpiTotalAudits: document.getElementById('kpiTotalAudits'),
+      kpiTargetAmount: document.getElementById('kpiTargetAmount'),
+      kpiCollectedAmount: document.getElementById('kpiCollectedAmount'),
+      kpiTargetBar: document.getElementById('kpiTargetBar'),
+      kpiVoiceIssues: document.getElementById('kpiVoiceIssues'),
+      kpiActiveLang: document.getElementById('kpiActiveLang'),
+
+      dropZone: document.getElementById('dropZone'),
+      audioFileInput: document.getElementById('audioFileInput'),
+      selectedFileName: document.getElementById('selectedFileName'),
+      audioPlayerCard: document.getElementById('audioPlayerCard'),
+      playerFileLabel: document.getElementById('playerFileLabel'),
+      playerDurationBadge: document.getElementById('playerDurationBadge'),
+      audioReadyBadge: document.getElementById('audioReadyBadge'),
+      callAudioPlayer: document.getElementById('callAudioPlayer'),
+      audioPlaybackStatus: document.getElementById('audioPlaybackStatus'),
+
+      metaAgent: document.getElementById('metaAgent'),
+      metaLead: document.getElementById('metaLead'),
+      el.audioPlayerCard: document.getElementById('audioPlayerCard'),
+      playerFileLabel: document.getElementById('playerFileLabel'),
+      callAudioPlayer: document.getElementById('callAudioPlayer'),
+
+      metaLanguage: document.getElementById('metaLanguage'),
+      metaContext: document.getElementById('metaContext'),
+
+      runAuditBtn: document.getElementById('runAuditBtn'),
+      runAuditSpinner: document.getElementById('runAuditSpinner'),
+      runAuditLabel: document.getElementById('runAuditLabel'),
+
+      totalScorePill: document.getElementById('totalScorePill'),
+      overallScoreValue: document.getElementById('overallScoreValue'),
+      reportInfoLine: document.getElementById('reportInfoLine'),
+      voiceIssueCheckbox: document.getElementById('voiceIssueCheckbox'),
+      voiceIssueNotes: document.getElementById('voiceIssueNotes'),
+      scorecardTableBody: document.getElementById('scorecardTableBody'),
+
+      strengthsHeading: document.getElementById('strengthsHeading'),
+      improvementsHeading: document.getElementById('improvementsHeading'),
+      directFeedbackHeading: document.getElementById('directFeedbackHeading'),
+      strengthsList: document.getElementById('strengthsList'),
+      improvementsList: document.getElementById('improvementsList'),
+      directFeedbackText: document.getElementById('directFeedbackText'),
+      addStrengthBtn: document.getElementById('addStrengthBtn'),
+      copyImprovementsBtn: document.getElementById('copyImprovementsBtn'),
+      addImprovementBtn: document.getElementById('addImprovementBtn'),
+
+      saveAuditBtn: document.getElementById('saveAuditBtn'),
+      copyMarkdownBtn: document.getElementById('copyMarkdownBtn'),
+      downloadReportBtn: document.getElementById('downloadReportBtn'),
+      printReportBtn: document.getElementById('printReportBtn'),
+      copyFeedbackBtn: document.getElementById('copyFeedbackBtn'),
+      whatsappShareLink: document.getElementById('whatsappShareLink'),
+
+      transcriptDetails: document.getElementById('transcriptDetails'),
+      transcriptBody: document.getElementById('transcriptBody'),
+
+      historySearchInput: document.getElementById('historySearchInput'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
+      exportJsonBtn: document.getElementById('exportJsonBtn'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      historyTableBody: document.getElementById('historyTableBody'),
+      toastContainer: document.getElementById('toastContainer'),
+    };
+
+    // Toast notification helper
+    function showToast(message, type = 'info') {
+      const colorMap = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        warn: 'bg-amber-900 text-amber-50 border-amber-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-lg transition-all ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // Clipboard helper with execCommand fallback
+    function copyToClipboard(text, successMsg = 'Copied to clipboard') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(successMsg, 'success'),
+          () => fallbackCopy(text, successMsg)
+        );
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('Could not copy automatically. Please copy manually.', 'error');
+      }
+    }
+
+    // Load & save settings + history from localStorage
+    function loadPersistedState() {
+      try {
+        const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (rawSettings) {
+          const parsed = JSON.parse(rawSettings);
+          appState.settings = { ...appState.settings, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Failed to parse settings:', err);
+      }
+
+      try {
+        const rawHistory = localStorage.getItem(STORAGE_KEYS.AUDITS);
+        if (rawHistory) {
+          const parsedHist = JSON.parse(rawHistory);
+          if (Array.isArray(parsedHist) && parsedHist.length > 0) {
+            appState.history = parsedHist;
+          } else {
+            appState.history = cloneData(SAMPLE_AUDITS);
+          }
+        } else {
+          appState.history = cloneData(SAMPLE_AUDITS);
+        }
+      } catch (err) {
+        appState.history = cloneData(SAMPLE_AUDITS);
+      }
+    }
+
+    function persistSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+      } catch (err) {
+        console.warn('Failed to save settings:', err);
+      }
+    }
+
+    function persistHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.AUDITS, JSON.stringify(appState.history));
+      } catch (err) {
+        console.warn('Failed to save history:', err);
+      }
+    }
+
+    // Compute overall score (average of 6 parameters, 2 decimals)
+    function computeOverallScore(scores) {
+      if (!Array.isArray(scores) || scores.length === 0) return 0;
+      const sum = scores.reduce((acc, item) => acc + (Number(item.score) || 0), 0);
+      return Number((sum / scores.length).toFixed(2));
+    }
+
+    // Compute total score out of 60 across the 6 parameters
+    function computeTotalScore(scores) {
+      if (!Array.isArray(scores) || scores.length === 0) return 0;
+      const sum = scores.reduce((acc, item) => acc + (Number(item.score) || 0), 0);
+      return Number(sum.toFixed(1));
+    }
+
+    // Refresh both average (/10) and total (/60) score displays live
+    function updateScoreSummaryDisplays(scores = appState.currentAudit.scores) {
+      const avg = computeOverallScore(scores).toFixed(2);
+      const total = computeTotalScore(scores).toFixed(1);
+      el.overallScoreValue.textContent = avg;
+      if (el.totalScorePill) {
+        el.totalScorePill.textContent = `Total: ${total} / 60`;
+      }
+    }
+
+    // Format language label
+    function getLanguageLabel(langCode) {
+      if (langCode === 'hindi_devanagari') return 'Hindi Devanagari';
+      if (langCode === 'english') return 'English';
+      return 'Hindi Phonetic';
+    }
+
+    // Update API status pill and top KPI metrics
+    function renderHeaderAndKpis() {
+      const hasKey = Boolean(appState.settings.geminiApiKey && appState.settings.geminiApiKey.trim().length > 5);
+      if (hasKey) {
+        el.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+        el.apiStatusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Gemini 2.5 Audio Ready</span>';
+      } else {
+        el.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/20 text-rose-200 border border-rose-400/40';
+        el.apiStatusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>API Key Required for Audio</span>';
+      }
+
+      const hist = appState.history;
+      const avg =
+        hist.length > 0
+          ? (hist.reduce((sum, item) => sum + computeOverallScore(item.scores), 0) / hist.length).toFixed(2)
+          : computeOverallScore(appState.currentAudit.scores).toFixed(2);
+
+      el.kpiAvgScore.textContent = `${avg} / 10`;
+      el.kpiTotalAudits.textContent = `${hist.length} ${hist.length === 1 ? 'call' : 'calls'}`;
+
+      const target = Math.max(1, Number(appState.settings.targetAmount) || 90000);
+      const collected = Math.max(0, Number(appState.settings.collectedAmount) || 0);
+      const pct = Math.min(100, Math.round((collected / target) * 100));
+
+      const deadlineVal = appState.settings.targetDeadline || '2026-12-28';
+      let deadlineLabel = 'Dec 28';
+      try {
+        const parsedDate = new Date(`${deadlineVal}T00:00:00`);
+        if (!Number.isNaN(parsedDate.getTime())) {
+          deadlineLabel = parsedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+      } catch {
+        deadlineLabel = deadlineVal;
+      }
+
+      if (el.kpiTargetHeading) {
+        el.kpiTargetHeading.textContent = `Milestone Target (${deadlineLabel})`;
+      }
+      el.kpiTargetAmount.textContent = `₹${target.toLocaleString('en-IN')}`;
+      el.kpiCollectedAmount.textContent = `₹${collected.toLocaleString('en-IN')} (${pct}%)`;
+      el.kpiTargetBar.style.width = `${pct}%`;
+
+      const voiceCount = hist.filter((h) => Boolean(h.voiceIssue)).length;
+      el.kpiVoiceIssues.textContent = String(voiceCount);
+      el.kpiActiveLang.textContent = getLanguageLabel(appState.currentAudit.language || el.metaLanguage.value);
+    }
+
+    // Sync metadata form fields from currentAudit
+    function syncFormFromAudit(audit) {
+      el.metaLanguage.value = audit.language || 'hindi_phonetic';
+      el.metaContext.value = audit.contextNotes || '';
+    }
+
+    // Render the entire scorecard & report pane
+    function renderCurrentAudit() {
+      const audit = appState.currentAudit;
+      const overall = computeOverallScore(audit.scores);
+
+      el.overallScoreValue.textContent = overall.toFixed(2);
+      const infoParts = [
+        `Agent — ${audit.agent || 'N/A'}`,
+        `Lead — ${audit.lead || 'N/A'}`,
+        `Batch — ${audit.batch || 'N/A'}`,
+        audit.offer ? `Offer/Coupon — ${audit.offer}` : null,
+        `Outcome — ${audit.outcome || 'Pending'}`,
+        audit.voiceIssue ? 'Voice Issue — Flagged' : null,
+      ].filter(Boolean);
+      el.reportInfoLine.textContent = infoParts.join(' | ');
+
+      // Voice issue controls
+      el.voiceIssueCheckbox.checked = Boolean(audit.voiceIssue);
+      el.voiceIssueNotes.value = audit.voiceIssueNotes || '';
+
+      // Section headings based on language
+      if (audit.language === 'hindi_devanagari') {
+        el.strengthsHeading.textContent = '2. क्या अच्छा किया (Strengths)';
+        el.improvementsHeading.textContent = '3. सुधार के बिंदु (Areas for Improvement)';
+        el.copyImprovementsBtn.textContent = 'सुधार के बिंदु कॉपी करें';
+        el.directFeedbackHeading.textContent = '4. एजेंट को देने के लिए सीधा फीडबैक (WhatsApp / 1-on-1)';
+      } else if (audit.language === 'english') {
+        el.strengthsHeading.textContent = '2. Key Strengths';
+        el.improvementsHeading.textContent = '3. Areas for Improvement';
+        el.copyImprovementsBtn.textContent = 'Copy All Improvements';
+        el.directFeedbackHeading.textContent = '4. Direct Agent Coaching Feedback (WhatsApp / 1-on-1)';
+      } else {
+        el.strengthsHeading.textContent = '2. Kya Accha Kiya (Strengths)';
+        el.improvementsHeading.textContent = '3. Sudhar Ke Bindu (Areas for Improvement)';
+        el.copyImprovementsBtn.textContent = 'Sudhar Ke Bindu Copy Karein';
+        el.directFeedbackHeading.textContent = '4. Agent Ko Dene Ke Liye Seedha Feedback (WhatsApp / 1-on-1 Message)';
+      }
+
+      // 6-parameter scorecard rows
+      // 6-parameter scorecard rows with live slider + numeric score + editable observation
+      el.scorecardTableBody.innerHTML = '';
+      audit.scores.forEach((param, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition align-top';
+
+        const tdParam = document.createElement('td');
+        tdParam.className = 'py-3 px-3.5 font-semibold text-slate-900';
+        tdParam.textContent = param.label;
+
+        const tdScore = document.createElement('td');
+        tdScore.className = 'py-2.5 px-3';
+        const scoreWrap = document.createElement('div');
+        scoreWrap.className = 'flex flex-col gap-1.5 w-24';
+
+        const scoreInput = document.createElement('input');
+        scoreInput.type = 'number';
+        scoreInput.min = '1';
+        scoreInput.max = '10';
+        scoreInput.step = '0.5';
+        scoreInput.value = param.score;
+        scoreInput.setAttribute('aria-label', `${param.label} score`);
+        scoreInput.className = 'w-20 rounded-lg border border-slate-300 px-2 py-1 text-sm font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500';
+
+        const scoreSlider = document.createElement('input');
+        scoreSlider.type = 'range';
+        scoreSlider.min = '1';
+        scoreSlider.max = '10';
+        scoreSlider.step = '0.5';
+        scoreSlider.value = param.score;
+        scoreSlider.setAttribute('aria-label', `${param.label} slider`);
+        scoreSlider.className = 'w-20 accent-indigo-600 cursor-pointer h-1.5';
+
+        const applyScore = (rawVal) => {
+          let val = parseFloat(rawVal);
+          if (Number.isNaN(val)) val = 5;
+          val = Math.max(1, Math.min(10, Number(val.toFixed(1))));
+          scoreInput.value = val;
+          scoreSlider.value = val;
+          appState.currentAudit.scores[idx].score = val;
+          updateScoreSummaryDisplays(appState.currentAudit.scores);
+          updateWhatsAppLink();
+          renderHeaderAndKpis();
+        };
+
+        scoreInput.addEventListener('change', () => applyScore(scoreInput.value));
+        scoreSlider.addEventListener('input', () => applyScore(scoreSlider.value));
+        scoreWrap.appendChild(scoreInput);
+        scoreWrap.appendChild(scoreSlider);
+        tdScore.appendChild(scoreWrap);
+
+        const tdObs = document.createElement('td');
+        tdObs.className = 'py-2.5 px-3.5';
+        const obsTextarea = document.createElement('textarea');
+        obsTextarea.rows = 2;
+        obsTextarea.value = param.observation || '';
+        obsTextarea.className = 'w-full rounded-lg border border-transparent hover:border-slate-200 focus:border-indigo-400 bg-transparent focus:bg-white px-2 py-1 text-xs sm:text-sm text-slate-700 focus:outline-none resize-y';
+        obsTextarea.addEventListener('input', () => {
+          appState.currentAudit.scores[idx].observation = obsTextarea.value;
+        });
+        tdObs.appendChild(obsTextarea);
+
+        tr.appendChild(tdParam);
+        tr.appendChild(tdScore);
+        tr.appendChild(tdObs);
+        el.scorecardTableBody.appendChild(tr);
+      });
+
+      // Strengths list
+      renderEditableBulletList(el.strengthsList, audit.strengths, 'strengths');
+
+      // Improvements list
+      renderEditableBulletList(el.improvementsList, audit.improvements, 'improvements');
+
+      // Direct feedback box
+      el.directFeedbackText.value = audit.directFeedback || '';
+      updateWhatsAppLink();
+
+      // Transcript box
+      if (audit.transcript && audit.transcript.trim().length > 0) {
+        el.transcriptBody.textContent = audit.transcript;
+      } else {
+        el.transcriptBody.textContent = 'No transcript attached yet. Run an audit with Gemini API or load a sample call to view transcript notes.';
+      }
+
+      renderHeaderAndKpis();
+    }
+
+    function renderEditableBulletList(container, items, fieldKey) {
+      container.innerHTML = '';
+      (items || []).forEach((text, i) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2 group';
+
+        const bullet = document.createElement('span');
+        bullet.className = 'mt-1.5 w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
+
+        const input = document.createElement('textarea');
+        input.rows = 2;
+        input.value = text;
+        input.className = 'flex-1 rounded-lg border border-transparent hover:border-slate-200 focus:border-indigo-400 bg-transparent focus:bg-white px-2 py-1 text-xs sm:text-sm text-slate-700 focus:outline-none resize-none';
+        input.addEventListener('input', () => {
+          appState.currentAudit[fieldKey][i] = input.value;
+          updateWhatsAppLink();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Remove item';
+        delBtn.className = 'text-slate-400 hover:text-rose-600 text-xs px-1.5 py-1 rounded cursor-pointer no-print';
+        delBtn.addEventListener('click', () => {
+          appState.currentAudit[fieldKey].splice(i, 1);
+          renderCurrentAudit();
+        });
+
+        li.appendChild(bullet);
+        li.appendChild(input);
+        li.appendChild(delBtn);
+        container.appendChild(li);
+      });
+    }
+
+    // Build full Markdown/Text report for export/copy
+    function buildReportMarkdown(audit = appState.currentAudit) {
+      const overall = computeOverallScore(audit.scores).toFixed(2);
+      const lines = [
+        `Overall Score: ${overall} / 10`,
+        `Info: Agent — ${audit.agent || 'N/A'} | Lead — ${audit.lead || 'N/A'} | Batch — ${audit.batch || 'N/A'} | Offer/Coupon — ${audit.offer || 'N/A'} | Outcome — ${audit.outcome || 'Pending'}`,
+        audit.voiceIssue ? `Voice / Technical Issue: YES (${audit.voiceIssueNotes || 'Flagged'})` : 'Voice / Technical Issue: No',
+        '',
+        '### 1. Parameter-Wise Audit Scorecard',
+        '| Parameter | Score | Observation |',
+        '| :--- | :--- | :--- |',
+        ...audit.scores.map((s) => `| ${s.label} | ${s.score} / 10 | ${(s.observation || '').replace(/\|/g, '/')} |`),
+        '',
+        `### 2. ${el.strengthsHeading.textContent.replace(/^2\.\s*/, '')}`,
+        ...(audit.strengths || []).map((s) => `* ${s}`),
+        '',
+        `### 3. ${el.improvementsHeading.textContent.replace(/^3\.\s*/, '')}`,
+        ...(audit.improvements || []).map((s) => `* ${s}`),
+        '',
+        `### 4. ${el.directFeedbackHeading.textContent.replace(/^4\.\s*/, '')}`,
+        `> "${audit.directFeedback || ''}"`,
+      ];
+      return lines.join('\n');
+    }
+
+    function updateWhatsAppLink() {
+      const msg = el.directFeedbackText.value || '';
+      const header = `Call Audit Feedback — ${appState.currentAudit.agent || 'Agent'} (${appState.currentAudit.batch || 'Batch'})\nScore: ${computeOverallScore(appState.currentAudit.scores).toFixed(2)}/10\n\n`;
+      el.whatsappShareLink.href = `https://wa.me/?text=${encodeURIComponent(header + msg)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Render audit history table
+    function renderHistoryTable() {
+      const query = (el.historySearchInput.value || '').trim().toLowerCase();
+      const filtered = appState.history.filter((item) => {
+        if (!query) return true;
+        return (
+          (item.agent || '').toLowerCase().includes(query) ||
+          (item.lead || '').toLowerCase().includes(query) ||
+          (item.batch || '').toLowerCase().includes(query) ||
+          (item.outcome || '').toLowerCase().includes(query)
+        );
+      });
+
+      el.historyTableBody.innerHTML = '';
+      if (filtered.length === 0) {
+        el.historyTableBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-6 text-center text-slate-500 text-sm">
+              No matching audit records found.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+
+        const dt = item.timestamp ? new Date(item.timestamp).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+        const score = computeOverallScore(item.scores).toFixed(2);
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(dt)}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(item.agent || '—')}</td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(item.lead || '—')}</td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(item.batch || '—')}</td>
+          <td class="py-2.5 px-3 font-bold text-indigo-700 whitespace-nowrap">${score} / 10</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            ${
+              item.voiceIssue
+                ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">Voice Issue</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Clean</span>'
+            }
+          </td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(item.outcome || '—')}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+            <button type="button" data-load-id="${escapeHtml(item.id)}" class="load-hist-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer">
+              Open
+            </button>
+            <button type="button" data-del-id="${escapeHtml(item.id)}" class="del-hist-btn px-2 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">
+              Delete
+            </button>
+          </td>
+        `;
+
+        el.historyTableBody.appendChild(tr);
+      });
+
+      el.historyTableBody.querySelectorAll('.load-hist-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-load-id');
+          const found = appState.history.find((x) => x.id === id);
+          if (found) {
+            appState.currentAudit = cloneData(found);
+            syncFormFromAudit(appState.currentAudit);
+            renderCurrentAudit();
+            showToast(`Loaded audit for ${found.agent || 'agent'}`, 'info');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+
+      el.historyTableBody.querySelectorAll('.del-hist-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-id');
+          appState.history = appState.history.filter((x) => x.id !== id);
+          persistHistory();
+          renderHistoryTable();
+          renderHeaderAndKpis();
+          showToast('Audit record removed', 'info');
+        });
+      });
+    }
+
+    // Handle audio file selection & metadata auto-extraction from RWA filenames
+    async function handleAudioFile(file) {
+      if (!file) return;
+      const validTypes = [
+        'audio/wav',
+        'audio/wave',
+        'audio/x-wav',
+        'audio/mpeg',
+        'audio/mp3',
+        'audio/mp4',
+        'audio/m4a',
+        'audio/x-m4a',
+        'audio/aac',
+        'audio/ogg',
+        'application/ogg',
+        'audio/webm',
+      ];
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const isAudioMime = Boolean(file.type && file.type.startsWith('audio/'));
+      const isSupportedExt = ['wav', 'mp3', 'm4a', 'ogg', 'aac', 'webm'].includes(ext);
+
+      if (!isAudioMime && !validTypes.includes(file.type) && !isSupportedExt) {
+        showToast('Please select a valid audio file (.mp3, .wav, .m4a, .ogg, .aac, .webm).', 'warn');
+        return;
+      }
+
+      clearAuditError();
+
+      if (appState.audioObjectUrl) {
+        try {
+          URL.revokeObjectURL(appState.audioObjectUrl);
+        } catch {
+          // Ignore revoke issues in sandboxed frames
+        }
+        appState.audioObjectUrl = null;
+      }
+
+      appState.audioFile = file;
+      const mimeType = resolveAudioMimeType(file);
+      appState.audioMimeType = mimeType;
+      appState.audioBase64 = '';
+
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      el.selectedFileName.textContent = `Selected: ${file.name} (${sizeMb} MB) • Reading bytes...`;
+      el.playerFileLabel.textContent = file.name;
+      el.playerDurationBadge.textContent = '0:00';
+      el.audioReadyBadge.textContent = 'Encoding...';
+      el.audioReadyBadge.className = 'shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+      el.audioPlaybackStatus.textContent = 'Preparing audio player and base64 payload for Gemini analysis...';
+
+      // Configure instant playback via Object URL with Data URL fallback
+      try {
+        appState.audioObjectUrl = URL.createObjectURL(file);
+        el.callAudioPlayer.src = appState.audioObjectUrl;
+      } catch {
+        el.callAudioPlayer.removeAttribute('src');
+      }
+      el.callAudioPlayer.playbackRate = 1;
+      el.callAudioPlayer.load();
+      el.audioPlayerCard.classList.remove('hidden');
+
+      const updateDurationFromPlayer = () => {
+        const dur = el.callAudioPlayer.duration;
+        if (Number.isFinite(dur) && dur > 0) {
+          const mins = Math.floor(dur / 60);
+          const secs = Math.floor(dur % 60).toString().padStart(2, '0');
+          el.playerDurationBadge.textContent = `${mins}:${secs}`;
+          el.audioPlaybackStatus.textContent = `Duration: ${mins}:${secs} • Ready for playback & AI audit (${mimeType})`;
+        }
+      };
+
+      el.callAudioPlayer.onloadedmetadata = updateDurationFromPlayer;
+      el.callAudioPlayer.ondurationchange = updateDurationFromPlayer;
+      el.callAudioPlayer.onerror = () => {
+        // Fallback to data URL if object URL playback is restricted in iframe
+        if (appState.audioBase64) {
+          el.callAudioPlayer.src = `data:${mimeType};base64,${appState.audioBase64}`;
+          el.callAudioPlayer.load();
+        }
+      };
+
+      const parts = file.name.split('_');
+      if (parts.length >= 4 && !el.metaAgent.value.trim()) {
+        el.metaAgent.value = parts[3];
+      }
+
+      // Always read base64 via FileReader so Gemini inlineData is reliably populated
+      try {
+        const base64 = await fileToBase64(file);
+        appState.audioBase64 = base64;
+        if (!el.callAudioPlayer.getAttribute('src')) {
+          el.callAudioPlayer.src = `data:${mimeType};base64,${base64}`;
+          el.callAudioPlayer.load();
+        }
+        el.selectedFileName.textContent = `Selected: ${file.name} (${sizeMb} MB) • Ready for AI Audit`;
+        el.audioReadyBadge.textContent = 'Ready for AI Audit';
+        el.audioReadyBadge.className = 'shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        if (!Number.isFinite(el.callAudioPlayer.duration) || el.callAudioPlayer.duration === 0) {
+          el.audioPlaybackStatus.textContent = `Loaded ${sizeMb} MB (${mimeType}) • Ready for playback & Gemini audio audit`;
+        }
+        showToast(`Audio loaded & ready: ${file.name}`, 'success');
+      } catch (err) {
+        console.error('FileReader error:', err);
+        el.audioReadyBadge.textContent = 'Read Error';
+        el.audioReadyBadge.className = 'shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30';
+        showAuditError('Could not read audio file bytes. Please try re-selecting the file or clicking "Generate Test Audio".');
+        showToast('Failed to read audio file bytes', 'error');
+      }
+    }
+
+    // Generate a real WAV audio blob using Web Audio API for instant testing without external files
+    async function generateTestAudioWav() {
+      try {
+        const sampleRate = 16000;
+        const durationSec = 3.0;
+        const numSamples = Math.floor(sampleRate * durationSec);
+        const pcm16 = new Int16Array(numSamples);
+
+        // Dual-tone cadence burst simulating a short voice/test call segment
+        for (let i = 0; i < numSamples; i++) {
+          const t = i / sampleRate;
+          const envelope = Math.min(1, t * 8) * Math.min(1, (durationSec - t) * 8) * (0.65 + 0.35 * Math.sin(2 * Math.PI * 2.5 * t));
+          const freq = t < 1.5 ? 340 : 440;
+          const sample = Math.sin(2 * Math.PI * freq * t) * 0.35 * envelope;
+          pcm16[i] = Math.max(-32768, Math.min(32767, Math.floor(sample * 32767)));
+        }
+
+        const headerBytes = 44;
+        const dataBytes = pcm16.length * 2;
+        const buffer = new ArrayBuffer(headerBytes + dataBytes);
+        const view = new DataView(buffer);
+
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataBytes, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // Mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataBytes, true);
+
+        let offset = 44;
+        for (let i = 0; i < pcm16.length; i++, offset += 2) {
+          view.setInt16(offset, pcm16[i], true);
+        }
+
+        const wavBlob = new Blob([buffer], { type: 'audio/wav' });
+        const testFile = new File([wavBlob], 'rwa_test_call_sample.wav', { type: 'audio/wav' });
+        await handleAudioFile(testFile);
+      } catch (err) {
+        console.error('Test audio generation error:', err);
+        showToast('Could not generate test audio in this browser.', 'error');
+      }
+    }
+
+    // Convert File to base64 string for Gemini inlineData
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Failed to read audio file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Fetch with exponential backoff for Gemini API
+    async function fetchWithBackoff(url, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (res.status === 429 || res.status >= 500) {
+            if (attempt < maxRetries) {
+              await new Promise((r) => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+          }
+          return res;
+        } catch (err) {
+          if (attempt < maxRetries) {
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    // Real Gemini API audio audit using gemini-3-flash-preview
+    async function runGeminiAudioAudit(meta) {
+      const apiKey = appState.settings.geminiApiKey.trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const langInstruction =
+        meta.language === 'hindi_devanagari'
+          ? 'Write all observations, strengths, improvements, and directFeedback in Hindi (Devanagari script).'
+          : meta.language === 'english'
+          ? 'Write all observations, strengths, improvements, and directFeedback in clear English.'
+          : 'Write all observations, strengths, improvements, and directFeedback in Hindi Phonetic / Hinglish (Latin script, e.g., "Aapki tone polite rahi...").';
+
+      const promptText = `You are an expert EdTech / inside-sales QA & HR auditor for RWA / RWi (batches like UP Police Constable, Station Master, Rail Foundation, Railway NTPC/Group D, UP ASI).
+Audit the attached sales call audio recording and generate a structured call audit report.
+Metadata provided:
+- Agent: ${meta.agent || 'Unknown'}
+- Lead: ${meta.lead || 'Unknown'}
+- Batch: ${meta.batch || 'Unknown'}
+- Offer/Coupon: ${meta.offer || 'Unknown'}
+- Outcome: ${meta.outcome || 'Pending'}
+- Extra Context: ${meta.contextNotes || 'None'}
+
+${langInstruction}
+Score each of the 6 parameters from 1.0 to 10.0:
+1) Opening & Greeting
+2) Needs Discovery
+3) Product & Syllabus Knowledge
+4) Pitch & Objection Handling
+5) Tone & Professionalism
+6) Closing & Next Steps
+
+Also detect if there is a technical/voice/network/audio quality issue, list 3 concise strengths, list 3 actionable improvements, write a ready-to-send direct agent coaching message, and provide a concise call transcript.`;
+
+      const parts = [{ text: promptText }];
+      if (appState.audioFile) {
+        const base64Audio = await fileToBase64(appState.audioFile);
+        const mimeType = appState.audioFile.type || 'audio/wav';
+        parts.push({
+          inlineData: {
+            mimeType,
+            data: base64Audio,
+          },
+        });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              voiceIssue: { type: 'BOOLEAN' },
+              voiceIssueNotes: { type: 'STRING' },
+              scores: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    key: { type: 'STRING' },
+                    label: { type: 'STRING' },
+                    score: { type: 'NUMBER' },
+                    observation: { type: 'STRING' },
+                  },
+                  required: ['key', 'label', 'score', 'observation'],
+                },
+              },
+              strengths: { type: 'ARRAY', items: { type: 'STRING' } },
+    // Show or hide the actionable inline error banner inside the upload panel
+    function showAuditError(message) {
+      el.auditErrorMessage.textContent = message;
+      el.auditErrorBanner.classList.remove('hidden');
+    }
+
+    function clearAuditError() {
+      el.auditErrorMessage.textContent = '';
+      el.auditErrorBanner.classList.add('hidden');
+    }
+
+    // Resolve an accurate audio MIME type from the uploaded File object
+    function resolveAudioMimeType(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (file.type && file.type.startsWith('audio/')) {
+        return file.type;
+      }
+      const map = {
+        wav: 'audio/wav',
+        mp3: 'audio/mp3',
+        m4a: 'audio/mp4',
+        ogg: 'audio/ogg',
+        aac: 'audio/aac',
+        webm: 'audio/webm',
+      };
+      return map[ext] || 'audio/wav';
+    }
+
+    // Real Gemini API audio audit using gemini-2.5-flash with strict JSON schema
+    async function runGeminiAudioAudit(meta) {
+      const apiKey = appState.settings.geminiApiKey.trim();
+      if (!apiKey) {
+        throw new Error('Gemini API key is missing. Open "API & Target Settings" and enter a valid key to analyze real audio recordings.');
+      }
+      if (!appState.audioFile && !appState.audioBase64) {
+        throw new Error('No audio file uploaded. Please upload an audio recording (.mp3, .wav, .m4a, .ogg, .aac, .webm) or click "Generate Test Audio" first.');
+      }
+
+      // Guard against browser payload limits for inline base64 audio (>20 MB)
+      const maxBytes = 20 * 1024 * 1024;
+      if (appState.audioFile && appState.audioFile.size > maxBytes) {
+        throw new Error(`Audio file is ${(appState.audioFile.size / (1024 * 1024)).toFixed(1)} MB. Please upload a file under 20 MB for direct browser analysis.`);
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const langInstruction =
+        meta.language === 'hindi_devanagari'
+          ? 'Write all observations, strengths, improvements, whatsappFeedback/directFeedback, and metadata descriptions in Hindi (Devanagari script).'
+          : meta.language === 'english'
+          ? 'Write all observations, strengths, improvements, whatsappFeedback/directFeedback, and metadata descriptions in clear English.'
+          : 'Write all observations, strengths, improvements, whatsappFeedback/directFeedback, and metadata descriptions in Hindi Phonetic / Hinglish (Latin script, e.g., "Aapki tone polite rahi...").';
+
+      const promptText = `You are an expert EdTech / inside-sales QA & HR auditor for RWA / RWi (batches like UP Police Constable, Station Master, Rail Foundation, Railway NTPC/Group D, UP ASI).
+LISTEN CAREFULLY to the attached audio recording and generate an evidence-based call audit report strictly from what is actually spoken or heard in the audio. Do NOT invent details that were not heard.
+
+Optional user hints (override only if not heard in audio):
+- Agent: ${meta.agent || 'Extract from audio'}
+- Lead: ${meta.lead || 'Extract from audio'}
+- Batch: ${meta.batch || 'Extract from audio'}
+- Offer/Coupon/Price: ${meta.offer || 'Extract from audio'}
+- Outcome: ${meta.outcome || 'Extract from audio'}
+- Extra Context: ${meta.contextNotes || 'None'}
+
+${langInstruction}
+
+Tasks:
+1. Extract from the actual conversation: agentName, leadName, batch, offer (price/discount/coupon discussed), outcome (e.g., Converted / Paid, Pending / Follow-Up, Callback Scheduled, Price Objection, Payment/Trust Concern, Not Interested).
+2. Detect any voice/audio/network/hold/background-noise issues accurately (voiceIssue boolean + concise voiceIssueNotes).
+3. Score each of the 6 parameters realistically from 1.0 to 10.0 with specific evidence-based observations referencing what was actually said or heard in the audio:
+   - Opening & Greeting (key: "opening")
+   - Needs Discovery (key: "discovery")
+   - Product & Syllabus Knowledge (key: "knowledge")
+   - Pitch & Objection Handling (key: "pitching")
+   - Tone & Professionalism (key: "tone")
+   - Closing & Next Steps (key: "closing")
+4. List 3 concrete strengths heard on the call.
+5. List 3 actionable areas for improvement based on actual gaps heard on the call.
+6. Write a ready-to-send 1-on-1 WhatsApp feedback message (whatsappFeedback) referencing specifics from this exact call.
+7. Provide a concise Call Transcript Summary (transcriptSummary) covering the key exchanges or audio characteristics heard in the recording.`;
+
+      const base64Audio = appState.audioBase64 || (appState.audioFile ? await fileToBase64(appState.audioFile) : '');
+      appState.audioBase64 = base64Audio;
+      const mimeType = appState.audioMimeType || (appState.audioFile ? resolveAudioMimeType(appState.audioFile) : 'audio/wav');
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType,
+                  data: base64Audio,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              agentName: { type: 'STRING' },
+              leadName: { type: 'STRING' },
+              batch: { type: 'STRING' },
+              offer: { type: 'STRING' },
+              outcome: { type: 'STRING' },
+              voiceIssue: { type: 'BOOLEAN' },
+              voiceIssueNotes: { type: 'STRING' },
+              scores: {
+                type: 'OBJECT',
+                properties: {
+                  opening: { type: 'NUMBER' },
+                  discovery: { type: 'NUMBER' },
+                  knowledge: { type: 'NUMBER' },
+                  pitching: { type: 'NUMBER' },
+                  tone: { type: 'NUMBER' },
+                  closing: { type: 'NUMBER' },
+                },
+                required: ['opening', 'discovery', 'knowledge', 'pitching', 'tone', 'closing'],
+              },
+              observations: {
+                type: 'OBJECT',
+                properties: {
+                  opening: { type: 'STRING' },
+                  discovery: { type: 'STRING' },
+                  knowledge: { type: 'STRING' },
+                  pitching: { type: 'STRING' },
+                  tone: { type: 'STRING' },
+                  closing: { type: 'STRING' },
+                },
+              },
+              strengths: { type: 'ARRAY', items: { type: 'STRING' } },
+              improvements: { type: 'ARRAY', items: { type: 'STRING' } },
+              transcriptSummary: { type: 'STRING' },
+              whatsappFeedback: { type: 'STRING' },
+            },
+            required: [
+              'agentName',
+              'leadName',
+              'batch',
+              'offer',
+              'outcome',
+              'voiceIssue',
+              'scores',
+              'strengths',
+              'improvements',
+              'transcriptSummary',
+              'whatsappFeedback',
+            ],
+          },
+        },
+      };
+
+      const response = await fetchWithBackoff(url, payload);
+      if (!response.ok) {
+        let detail = '';
+        try {
+          const errJson = await response.json();
+          detail = errJson?.error?.message || JSON.stringify(errJson);
+        } catch {
+          detail = await response.text();
+        }
+        throw new Error(`Gemini API error (${response.status}): ${String(detail).slice(0, 220)}`);
+      }
+
+      const data = await response.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) {
+        throw new Error('Empty response received from Gemini API. Check if the audio format is supported and try again.');
+      }
+
+      const parsed = JSON.parse(rawJson);
+      const rawScoresObj = parsed.scores && typeof parsed.scores === 'object' && !Array.isArray(parsed.scores)
+        ? parsed.scores
+        : {};
+      const rawObsObj = parsed.observations && typeof parsed.observations === 'object' ? parsed.observations : {};
+
+      const normalizedScores = PARAMETERS_META.map((pm) => {
+        const schemaKey = pm.key === 'pitch' ? 'pitching' : pm.key;
+        const arrayFallback = Array.isArray(parsed.scores)
+          ? parsed.scores.find((s) => s.key === pm.key || s.key === schemaKey)
+          : null;
+        const candidateScore = rawScoresObj[schemaKey] ?? rawScoresObj[pm.key] ?? arrayFallback?.score ?? 5.0;
+        const candidateObs = rawObsObj[schemaKey] ?? rawObsObj[pm.key] ?? arrayFallback?.observation ?? 'Evaluated from call audio.';
+        const numericScore = Math.max(1, Math.min(10, Number(candidateScore) || 5.0));
+        return {
+          key: pm.key,
+          label: pm.label,
+          score: Number(numericScore.toFixed(1)),
+          observation: String(candidateObs),
+        };
+      });
+
+      return {
+        id: `audit-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        agent: parsed.agentName || meta.agent || 'Unknown Agent',
+        lead: parsed.leadName || meta.lead || 'Unknown Lead',
+        batch: parsed.batch || meta.batch || 'General Batch',
+        offer: parsed.offer || meta.offer || 'Not specified',
+        outcome: parsed.outcome || meta.outcome || 'Pending / Follow-Up',
+        language: meta.language || 'hindi_phonetic',
+        contextNotes: meta.contextNotes || '',
+        voiceIssue: Boolean(parsed.voiceIssue),
+        voiceIssueNotes: parsed.voiceIssueNotes || '',
+        scores: normalizedScores,
+        strengths: Array.isArray(parsed.strengths) && parsed.strengths.length ? parsed.strengths : [],
+        improvements: Array.isArray(parsed.improvements) && parsed.improvements.length ? parsed.improvements : [],
+        directFeedback: parsed.whatsappFeedback || parsed.directFeedback || '',
+        transcript: parsed.transcriptSummary || parsed.transcript || '',
+      };
+    }
+
+    // Trigger real Gemini audio analysis — never silently falls back to fake sample feedback
+    async function handleRunAudit() {
+      clearAuditError();
+
+      const meta = {
+        agent: el.metaAgent.value.trim(),
+        lead: el.metaLead.value.trim(),
+        batch: el.metaBatch.value.trim(),
+        offer: el.metaOffer.value.trim(),
+        outcome: el.metaOutcome.value,
+        language: el.metaLanguage.value,
+        contextNotes: el.metaContext.value.trim(),
+      };
+
+      const apiKey = appState.settings.geminiApiKey.trim();
+    // Trigger audit generation (Gemini if API key exists, else Smart Simulator)
+    async function handleRunAudit() {
+      const existing = appState.currentAudit || {};
+      const parsedFromFile = (appState.audioFile?.name || '').split('_')[3] || '';
+      const meta = {
+        agent: existing.agent || parsedFromFile || 'Sales Executive (RWA)',
+        lead: existing.lead || 'Caller / Lead',
+        batch: existing.batch || 'RWA Batch',
+        offer: existing.offer || 'Standard Offer',
+        outcome: existing.outcome || 'Pending / Follow-Up',
+        language: el.metaLanguage.value,
+        contextNotes: el.metaContext.value.trim(),
+      };
+
+      el.runAuditBtn.disabled = true;
+      el.runAuditSpinner.classList.remove('hidden');
+      el.runAuditLabel.textContent = 'Analyzing Audio with Gemini 2.5...';
+
+      try {
+        const newAudit = await runGeminiAudioAudit(meta);
+        appState.currentAudit = newAudit;
+        syncFormFromAudit(newAudit);
+        renderCurrentAudit();
+        showToast('Real audio audit & scorecard generated!', 'success');
+      } catch (err) {
+        console.error('Gemini Audio Audit Failed:', err);
+        const message = err?.message || 'Unable to analyze the audio file. Please verify your API key, quota, internet connection, and audio file format.';
+      // Try parsing common RWA recording filename pattern: phone_RWA_SALES_AgentName_...
+      const parts = file.name.split('_');
+      if (parts.length >= 4 && !appState.currentAudit.agent) {
+        appState.currentAudit.agent = parts[3];
+      }
+
+      showToast(`Audio loaded: ${file.name}`, 'success');
+    }
+    }
+
+    // Bind all UI event listeners
+    function bindEvents() {
+      const populateSettingsForm = () => {
+        el.geminiApiKeyInput.value = appState.settings.geminiApiKey || '';
+        el.targetAmountInput.value = appState.settings.targetAmount ?? 90000;
+        el.collectedAmountInput.value = appState.settings.collectedAmount ?? 0;
+        el.targetDeadlineInput.value = appState.settings.targetDeadline || '2026-12-28';
+      };
+
+      const openSettingsModal = () => {
+        populateSettingsForm();
+        el.settingsModal.classList.remove('hidden');
+        setTimeout(() => {
+          el.geminiApiKeyInput?.focus();
+        }, 10);
+      };
+
+      const closeSettingsModal = () => {
+        el.settingsModal.classList.add('hidden');
+      };
+
+      const commitSettings = () => {
+        try {
+          const rawTarget = Number(el.targetAmountInput.value);
+          const rawCollected = Number(el.collectedAmountInput.value);
+          const cleanTarget = Number.isFinite(rawTarget) && rawTarget >= 0 ? rawTarget : 90000;
+          const cleanCollected = Number.isFinite(rawCollected) && rawCollected >= 0 ? rawCollected : 0;
+          const cleanDeadline = (el.targetDeadlineInput.value || '').trim() || '2026-12-28';
+
+          appState.settings = {
+            ...appState.settings,
+            geminiApiKey: (el.geminiApiKeyInput.value || '').trim(),
+            targetAmount: cleanTarget,
+            collectedAmount: cleanCollected,
+            targetDeadline: cleanDeadline,
+          };
+
+          persistSettings();
+          renderHeaderAndKpis();
+          closeSettingsModal();
+          showToast('Settings saved!', 'success');
+        } catch (err) {
+          console.error('Failed to save settings:', err);
+          showToast('Could not save settings. Please check inputs.', 'error');
+        }
+      };
+
+      el.dropZone.addEventListener('click', (e) => {
+        if (e.target === el.audioFileInput || e.target.closest('#chooseAudioBtn') || e.target.closest('#generateTestAudioBtn')) {
+          return;
+        }
+        el.audioFileInput.click();
+      });
+
+      if (el.chooseAudioBtn) {
+        el.chooseAudioBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.audioFileInput.click();
+        });
+      }
+
+      if (el.generateTestAudioBtn) {
+        el.generateTestAudioBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          generateTestAudioWav();
+        });
+      }
+
+      el.audioFileInput.addEventListener('change', (e) => {
+        const file = e.target?.files?.[0];
+        if (file) {
+          handleAudioFile(file);
+        }
+        // Reset input value so re-selecting the same file still fires change
+        e.target.value = '';
+      });
+
+      el.dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.dropZone.classList.add('dropzone-active');
+      });
+      el.dropZone.addEventListener('dragleave', () => {
+        el.dropZone.classList.remove('dropzone-active');
+      });
+      el.dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.dropZone.classList.remove('dropzone-active');
+        if (e.dataTransfer?.files?.[0]) {
+          handleAudioFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Audio playback speed buttons
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rate = parseFloat(btn.getAttribute('data-speed')) || 1;
+          el.callAudioPlayer.playbackRate = rate;
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2 py-0.5 text-xs rounded-md bg-slate-800 hover:bg-slate-700 cursor-pointer';
+          });
+          btn.className = 'speed-btn px-2 py-0.5 text-xs rounded-md bg-indigo-600 text-white cursor-pointer';
+        });
+      });
+
+      // Language selector updates KPI & currentAudit
+      el.metaLanguage.addEventListener('change', () => {
+        appState.currentAudit.language = el.metaLanguage.value;
+        renderCurrentAudit();
+      });
+
+      // Voice issue checkbox & notes
+      el.voiceIssueCheckbox.addEventListener('change', () => {
+      // Add strength / copy all & add improvement items
+      el.addStrengthBtn.addEventListener('click', () => {
+        appState.currentAudit.strengths.push('New strength point');
+        renderCurrentAudit();
+      });
+      el.copyImprovementsBtn.addEventListener('click', () => {
+        const items = (appState.currentAudit.improvements || [])
+          .map((item) => String(item || '').trim())
+          .filter(Boolean);
+        if (items.length === 0) {
+          showToast('No Sudhar Ke Bindu items to copy.', 'warn');
+          return;
+        }
+        const formatted = items.map((item, index) => `${index + 1}. ${item}`).join('\n');
+        const originalText = el.copyImprovementsBtn.textContent;
+        copyToClipboard(formatted, 'Sudhar Ke Bindu copied together!');
+        el.copyImprovementsBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          el.copyImprovementsBtn.textContent = originalText;
+        }, 1600);
+      });
+      el.addImprovementBtn.addEventListener('click', () => {
+        appState.currentAudit.improvements.push('New improvement point');
+        renderCurrentAudit();
+      });
+
+      // Run Audit button
+      el.runAuditBtn.addEventListener('click', handleRunAudit);
+
+      // Save current audit into history
+      el.saveAuditBtn.addEventListener('click', () => {
+        const current = appState.currentAudit || {};
+        const snapshot = structuredClone({
+          ...current,
+          id: `audit-${Date.now()}`,
+          timestamp: new Date().toISOString(),
+          agent: current.agent || 'Sales Agent',
+          lead: current.lead || 'Lead',
+          batch: current.batch || 'Batch',
+          offer: current.offer || '',
+          outcome: current.outcome || 'Pending',
+          language: el.metaLanguage.value,
+          contextNotes: el.metaContext.value.trim(),
+          voiceIssue: el.voiceIssueCheckbox.checked,
+          voiceIssueNotes: el.voiceIssueNotes.value.trim(),
+          directFeedback: el.directFeedbackText.value,
+        });
+
+        appState.history.unshift(snapshot);
+        persistHistory();
+        renderHistoryTable();
+        renderHeaderAndKpis();
+        showToast('Saved audit scorecard to history', 'success');
+      });
+
+      // Copy Report Markdown, Download .MD, and Print
+      el.copyMarkdownBtn.addEventListener('click', () => {
+        copyToClipboard(buildReportMarkdown(appState.currentAudit), 'Full audit report copied!');
+      });
+
+      el.downloadReportBtn.addEventListener('click', () => {
+        const md = buildReportMarkdown(appState.currentAudit);
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeAgent = (appState.currentAudit.agent || 'audit').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        a.href = url;
+        a.download = `call_audit_${safeAgent}_${new Date().toISOString().slice(0, 10)}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded Markdown report (.md)', 'success');
+      });
+
+      el.printReportBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // History search, CSV export, JSON export, Clear all
+      el.historySearchInput.addEventListener('input', renderHistoryTable);
+
+      el.exportCsvBtn.addEventListener('click', () => {
+        const headers = ['Date/Time', 'Agent', 'Lead', 'Batch', 'Offer/Coupon', 'Overall Score', 'Voice Issue', 'Outcome'];
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = appState.history.map((item) => [
+          item.timestamp ? new Date(item.timestamp).toLocaleString('en-IN') : '',
+          item.agent || '',
+          item.lead || '',
+          item.batch || '',
+          item.offer || '',
+          computeOverallScore(item.scores).toFixed(2),
+          item.voiceIssue ? 'Yes' : 'No',
+          item.outcome || '',
+        ]);
+        const csvContent = [headers, ...rows].map((r) => r.map(csvEscape).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rwa_qa_audit_history_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported audit history CSV', 'success');
+      });
+
+      el.exportJsonBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appState.history, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rwa_qa_audit_history_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported audit history JSON', 'success');
+      });
+
+      el.clearHistoryBtn.addEventListener('click', () => {
+        appState.history = [];
+        persistHistory();
+        renderHistoryTable();
+        renderHeaderAndKpis();
+        showToast('Cleared audit history', 'info');
+      });
+    }
+
+    // Initialize app on load with live preview populated immediately
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      syncFormFromAudit(appState.currentAudit);
+      bindEvents();
+      renderCurrentAudit();
+      renderHistoryTable();
+    });
+  </script>
+</body>
+</html>
